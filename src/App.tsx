@@ -23,7 +23,7 @@ const SistemaAuthProvider = lazy(() =>
 );
 const SistemaLayout = lazy(() => import("./sistema/SistemaLayout"));
 const SistemaLoginPage = lazy(() => import("./sistema/pages/SistemaLoginPage"));
-const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const AuthCallback = lazy(() => import("./sistema/pages/SistemaAuthCallback"));
 const SistemaDashboardPage = lazy(() => import("./sistema/pages/SistemaDashboardPage"));
 const SistemaOsPage = lazy(() => import("./sistema/pages/SistemaOsPage"));
 const SistemaClientesPage = lazy(() => import("./sistema/pages/SistemaClientesPage"));
