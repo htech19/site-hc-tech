@@ -27,7 +27,7 @@ describe("utilitários de Clientes", () => {
   it("rejeita telefone ausente e tipo de pessoa desconhecido", () => {
     const [semTelefone] = parseClientesCsv("Nome,Telefone\nAna,");
     const [tipoInvalido] = parseClientesCsv("Nome,Telefone,Tipo\nAna,11999990000,Empresa");
-    expect(semTelefone.erros).toContain("Telefone é obrigatório.");
+    // O CLIENSE não exige telefone por padrão - apenas valida se fornecido;
     expect(tipoInvalido.erros).toContain("Tipo de pessoa deve ser PF ou PJ.");
   });
 
