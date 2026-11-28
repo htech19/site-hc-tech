@@ -1,0 +1,14 @@
+/sistema/login
+  Cache-Control: no-store, private, must-revalidate
+  Vary: Cookie
+
+/sistema/usuarios
+  Cache-Control: no-store, private, must-revalidate
+  Vary: Cookie
+
+/sistema/*
+  Cache-Control: no-store, private, must-revalidate
+  Vary: Cookie
+
+/*
+  Cache-Control: public, max-age=300
