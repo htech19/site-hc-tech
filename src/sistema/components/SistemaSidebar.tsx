@@ -88,7 +88,7 @@ interface Props {
  * recebe destaque em verde neon (#00FF88), conforme spec FASE 6.
  */
 export const SistemaSidebar = memo(function SistemaSidebar({ aberto, aoFechar, contagemOS, navegar }: Props) {
-  const { session, loading, signOut } = useSistemaAuth();
+  const { session, loading, signOut, trocarUsuario } = useSistemaAuth();
   const [dialogSenhaAberto, setDialogSenhaAberto] = useState(false);
 
   const irParaHome = () => {
@@ -103,7 +103,15 @@ export const SistemaSidebar = memo(function SistemaSidebar({ aberto, aoFechar, c
     if (signOut) {
       await signOut();
     } else {
-      window.location.href = "/sistema/login";
+      window.location.href = "/sistema/login?logout=1";
+    }
+  };
+
+  const handleTrocar = async () => {
+    if (trocarUsuario) {
+      await trocarUsuario();
+    } else {
+      window.location.href = "/sistema/login?trocar=1";
     }
   };
 
@@ -183,34 +191,48 @@ export const SistemaSidebar = memo(function SistemaSidebar({ aberto, aoFechar, c
           ))}
         </nav>
 
-        {/* Rodapé: usuário + sair */}
-        <div className="border-t border-border p-3">
-          <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-              HC
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium text-foreground">
-                {loading ? "…" : (session?.user.email ?? "Admin")}
+          {/* Rodapé: usuário + ações */}
+          <div className="border-t border-border p-3 space-y-1">
+            <div className="flex items-center gap-3 rounded-lg px-2 py-2 bg-secondary/30">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                {(session?.user.email?.[0] || "H").toUpperCase()}
               </div>
-              <div className="text-[10px] text-muted-foreground">Administrador</div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-medium text-foreground">
+                  {loading ? "Carregando…" : (session?.user.email ?? "Admin")}
+                </div>
+                <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Conectado
+                </div>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setDialogSenhaAberto(true)}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <KeyRound size={16} /> Alterar senha
+            </button>
+
+            <button
+              type="button"
+              onClick={handleTrocar}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-amber-500"
+              title="Encerrar sessão atual e entrar com outro usuário"
+            >
+              <UserRound size={16} /> Trocar de usuário
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSair}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive"
+              title="Sair do sistema"
+            >
+              <LogOut size={16} /> Sair do sistema
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setDialogSenhaAberto(true)}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-          >
-            <KeyRound size={16} /> Alterar senha
-          </button>
-          <button
-            type="button"
-            onClick={handleSair}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-destructive"
-          >
-            <LogOut size={16} /> Sair
-          </button>
-        </div>
 
         <AlterarSenhaDialog
           open={dialogSenhaAberto}

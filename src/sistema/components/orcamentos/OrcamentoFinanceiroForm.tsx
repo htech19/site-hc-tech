@@ -45,6 +45,13 @@ interface OrcamentoFinanceiroFormProps {
   clienteTelefone?: string;
 }
 
+
+const parseNum = (v: string) => {
+  const limpo = v.replace(/[^\d.,]/g, "").replace(",", ".");
+  const num = parseFloat(limpo);
+  return Number.isNaN(num) ? 0 : num;
+};
+
 export function OrcamentoFinanceiroForm({
   modelo,
   marca,
@@ -200,10 +207,10 @@ export function OrcamentoFinanceiroForm({
             <Label htmlFor="custo-peca">Custo da Peça (Aquisição)</Label>
             <Input
               id="custo-peca"
-              type="number"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={custoPeca}
-              onChange={(e) => setCustoPeca(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setCustoPeca(parseNum(e.target.value))}
               className="input-modern"
             />
           </div>
@@ -211,10 +218,10 @@ export function OrcamentoFinanceiroForm({
             <Label htmlFor="frete">Frete de Aquisição</Label>
             <Input
               id="frete"
-              type="number"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={frete}
-              onChange={(e) => setFrete(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setFrete(parseNum(e.target.value))}
               className="input-modern"
             />
           </div>
@@ -222,10 +229,10 @@ export function OrcamentoFinanceiroForm({
             <Label htmlFor="custos-adicionais">Outros Custos Internos</Label>
             <Input
               id="custos-adicionais"
-              type="number"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={custosAdicionais}
-              onChange={(e) => setCustosAdicionais(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setCustosAdicionais(parseNum(e.target.value))}
               className="input-modern"
             />
           </div>
@@ -264,10 +271,10 @@ export function OrcamentoFinanceiroForm({
             <Label htmlFor="valor-peca">Valor da Peça</Label>
             <Input
               id="valor-peca"
-              type="number"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={valorPeca}
-              onChange={(e) => setValorPeca(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setValorPeca(parseNum(e.target.value))}
               className="input-modern"
             />
           </div>
@@ -275,10 +282,10 @@ export function OrcamentoFinanceiroForm({
             <Label htmlFor="mao-obra">Mão de Obra</Label>
             <Input
               id="mao-obra"
-              type="number"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={valorMaoObra}
-              onChange={(e) => setValorMaoObra(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setValorMaoObra(parseNum(e.target.value))}
               className="input-modern"
             />
           </div>
@@ -286,10 +293,10 @@ export function OrcamentoFinanceiroForm({
             <Label htmlFor="desconto">Desconto</Label>
             <Input
               id="desconto"
-              type="number"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={desconto}
-              onChange={(e) => setDesconto(parseFloat(e.target.value) || 0)}
+              onChange={(e) => setDesconto(parseNum(e.target.value))}
               className="input-modern"
             />
           </div>

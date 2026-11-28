@@ -1,7 +1,8 @@
 import { memo, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Download, Menu, Moon, Plus, Search, Sun, Upload } from "lucide-react";
+import { Download, LogOut, Menu, Moon, Plus, Search, Sun, Upload, UserRound } from "lucide-react";
 import { useSistemaStore } from "@/sistema/store";
+import { useSistemaAuth } from "@/sistema/auth";
 import { useTheme } from "next-themes";
 
 /** Títulos e subtítulos exibidos no topo de cada rota (espelha o HTML). */
@@ -20,6 +21,7 @@ const TITULOS: Record<string, { titulo: string; subtitulo: string }> = {
   "/sistema/caixa": { titulo: "Caixa", subtitulo: "Controle financeiro" },
   "/sistema/devolucoes": { titulo: "Devoluções", subtitulo: "Aparelhos devolvidos" },
   "/sistema/relatorios": { titulo: "Relatórios", subtitulo: "Relatórios e exportações" },
+  "/sistema/usuarios": { titulo: "Gestão de Usuários", subtitulo: "Controle de acessos, perfis e permissões" },
 };
 
 /** Debounce genérico (300ms) — usado na busca global e em filtros. */
@@ -47,6 +49,7 @@ export const SistemaHeader = memo(function SistemaHeader({ aoAlternarMenu }: Pro
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
+  const { session, signOut, trocarUsuario } = useSistemaAuth();
 
   const buscaGlobal = useSistemaStore((s) => s.buscaGlobal);
   const definirBuscaGlobal = useSistemaStore((s) => s.definirBuscaGlobal);
@@ -70,25 +73,27 @@ export const SistemaHeader = memo(function SistemaHeader({ aoAlternarMenu }: Pro
 
   const metadados = TITULOS[location.pathname] ?? { titulo: "Sistema", subtitulo: "HC TECH" };
 
-  /** Exporta backup JSON (mesma funcionalidade do botão do HTML original). */
-  const exportarBackup = () => {
-    const dados = {
-      origem: "hctech-sistema",
-      exportadoEm: new Date().toISOString(),
-      dica: "Backup parcial: os dados vivem no Supabase. Use os Relatórios para exportar CSV.",
-    };
-    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `hctech_backup_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    notificar("Backup exportado com sucesso!", "success");
+  const handleSair = async () => {
+    if (signOut) {
+      await signOut();
+    } else {
+      window.location.href = "/sistema/login?logout=1";
+    }
   };
 
+  const handleTrocar = async () => {
+    if (trocarUsuario) {
+      await trocarUsuario();
+    } else {
+      window.location.href = "/sistema/login?trocar=1";
+    }
+  };
+
+  const emailUsuario = session?.user.email ?? "admin";
+  const inicialUsuario = (emailUsuario[0] || "U").toUpperCase();
+
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-card px-4 py-3 shadow-sm md:px-6">
+    <header className="sticky top-0 z-20 flex items-center gap-2.5 border-b border-border bg-card px-3 py-2.5 shadow-sm md:gap-3 md:px-6 md:py-3">
       <button
         type="button"
         onClick={aoAlternarMenu}
@@ -99,7 +104,7 @@ export const SistemaHeader = memo(function SistemaHeader({ aoAlternarMenu }: Pro
       </button>
 
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-lg font-semibold text-foreground md:text-xl">{metadados.titulo}</h2>
+        <h2 className="truncate text-base font-semibold text-foreground md:text-xl">{metadados.titulo}</h2>
         <p className="hidden truncate text-xs text-muted-foreground md:block">{metadados.subtitulo}</p>
       </div>
 
@@ -131,11 +136,54 @@ export const SistemaHeader = memo(function SistemaHeader({ aoAlternarMenu }: Pro
           if (location.pathname !== "/sistema/os") navigate("/sistema/os");
           abrirModalOS();
         }}
-        className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 md:px-4 md:text-sm"
       >
         <Plus size={16} />
         <span className="hidden sm:inline">Nova OS</span>
       </button>
+
+      {/* Divisor */}
+      <div className="h-6 w-px bg-border/80 hidden sm:block" />
+
+      {/* Usuário e Botões de Ação na barra superior */}
+      <div className="flex items-center gap-1.5 md:gap-2">
+        {/* Chip do Usuário */}
+        <div
+          className="hidden lg:flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/30 px-2.5 py-1.5"
+          title={`Logado como: ${emailUsuario}`}
+        >
+          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+            {inicialUsuario}
+          </div>
+          <span className="max-w-[130px] truncate text-xs text-foreground font-medium">
+            {emailUsuario}
+          </span>
+        </div>
+
+        {/* Botão Trocar de Usuário */}
+        <button
+          type="button"
+          onClick={handleTrocar}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-muted-foreground transition hover:bg-amber-500/10 hover:text-amber-500 hover:border-amber-500/30"
+          title="Trocar de Usuário (entrar com outra conta)"
+          aria-label="Trocar de Usuário"
+        >
+          <UserRound size={15} />
+          <span className="hidden xl:inline">Trocar</span>
+        </button>
+
+        {/* Botão Sair */}
+        <button
+          type="button"
+          onClick={handleSair}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/10 px-2.5 py-1.5 text-xs font-medium text-destructive transition hover:bg-destructive hover:text-destructive-foreground"
+          title="Sair do sistema"
+          aria-label="Sair do sistema"
+        >
+          <LogOut size={15} />
+          <span className="hidden xl:inline">Sair</span>
+        </button>
+      </div>
 
     </header>
   );
