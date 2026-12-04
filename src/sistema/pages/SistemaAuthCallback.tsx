@@ -20,12 +20,8 @@ export default function SistemaAuthCallback() {
         const typeParam = urlParams.get("type"); // 'recovery' ou 'signup'
 
         if (code) {
-<<<<<<< HEAD
           const { error } = await supabase.auth.exchangeCodeForSession(code);
-=======
-          const { error } = await supabase.auth.exchangeCodeForSession({ code });
->>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
-          if (error) throw error;
+                    if (error) throw error;
 
           if (typeParam === "recovery") {
             setType("success");
@@ -43,11 +39,8 @@ export default function SistemaAuthCallback() {
             setMessage(`Erro: ${error}`);
             toast({ title: "Erro de Autenticação", description: error, variant: "destructive" });
           } else {
-<<<<<<< HEAD
             setType("success");
-=======
-            setType("info");
->>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
+            setType("success");
             setMessage("Processando autenticação...");
           }
         }

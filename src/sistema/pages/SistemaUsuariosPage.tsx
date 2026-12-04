@@ -47,8 +47,6 @@ import {
 // O banco suporta apenas "user" e "admin" (app_role enum).
 // A UI permite visualizar mais perfis para compatibilidade com dados legados,
 // mas novos cadastros só podem ser "user" ou "admin".
-} from "lucide-react";
-
 export type Usuario = {
   id: string;
   email: string | null;
@@ -168,9 +166,6 @@ export type ModalUsuarioProps = {
 };
 
 export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer" }: ModalUsuarioProps) {
-};
-
-export function ModalUsuario({ usuario, onClose, onSalvo }: ModalUsuarioProps) {
   const [nome, setNome] = useState(usuario?.nome || "");
   const [email, setEmail] = useState(usuario?.email || "");
   const [emailConfirmar, setEmailConfirmar] = useState(usuario?.email || "");
@@ -179,7 +174,6 @@ export function ModalUsuario({ usuario, onClose, onSalvo }: ModalUsuarioProps) {
   const [cpfCnpj, setCpfCnpj] = useState(usuario?.cpf_cnpj || "");
   const [telefone, setTelefone] = useState(usuario?.telefone || "");
   const [role, setRole] = useState<Usuario["role"]>(usuario?.role || defaultRole);
-  const [role, setRole] = useState<Usuario["role"]>(usuario?.role || "user");
   const [saving, setSaving] = useState(false);
 
   const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -263,8 +257,6 @@ export function ModalUsuario({ usuario, onClose, onSalvo }: ModalUsuarioProps) {
       if (usuario) {
         // Atualização dos dados do usuário na tabela user_roles
         const { error: rolesError } = await supabase
-        // Atualização dos dados do usuário
-        const { error } = await supabase
           .from("user_roles")
           .update({
             nome: nome.trim(),
@@ -294,8 +286,6 @@ export function ModalUsuario({ usuario, onClose, onSalvo }: ModalUsuarioProps) {
           if (pwdResult.error) throw new Error(pwdResult.error);
         }
 
-
-        if (error) throw error;
         toast({ title: "Usuário atualizado com sucesso!" });
       } else {
         // Criação via Edge Function administrativa
@@ -1345,7 +1335,6 @@ export default function SistemaUsuariosPage() {
                 {/* Rodapé com Botões de Ação Totalmente Habilitados */}
                 <div className="border-t border-border/80 bg-secondary/10 px-5 py-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                  <div className="flex items-center gap-1.5">
                     {/* Botão Copiar Acesso */}
                     <Button
                       variant="outline"
