@@ -38,6 +38,7 @@ import {
   AlertTriangle,
   ExternalLink,
   Loader2,
+<<<<<<< HEAD
   KeyRound,
   Send,
   Eye,
@@ -47,6 +48,10 @@ import {
 // O banco suporta apenas "user" e "admin" (app_role enum).
 // A UI permite visualizar mais perfis para compatibilidade com dados legados,
 // mas novos cadastros só podem ser "user" ou "admin".
+=======
+} from "lucide-react";
+
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
 export type Usuario = {
   id: string;
   email: string | null;
@@ -161,11 +166,17 @@ export type ModalUsuarioProps = {
   usuario: Usuario | null;
   onClose: () => void;
   onSalvo: () => void;
+<<<<<<< HEAD
   /** Perfil padrão ao criar novo usuário (padrão: "viewer"). */
   defaultRole?: Usuario["role"];
 };
 
 export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer" }: ModalUsuarioProps) {
+=======
+};
+
+export function ModalUsuario({ usuario, onClose, onSalvo }: ModalUsuarioProps) {
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
   const [nome, setNome] = useState(usuario?.nome || "");
   const [email, setEmail] = useState(usuario?.email || "");
   const [emailConfirmar, setEmailConfirmar] = useState(usuario?.email || "");
@@ -173,7 +184,11 @@ export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer"
   const [senhaConfirmar, setSenhaConfirmar] = useState("");
   const [cpfCnpj, setCpfCnpj] = useState(usuario?.cpf_cnpj || "");
   const [telefone, setTelefone] = useState(usuario?.telefone || "");
+<<<<<<< HEAD
   const [role, setRole] = useState<Usuario["role"]>(usuario?.role || defaultRole);
+=======
+  const [role, setRole] = useState<Usuario["role"]>(usuario?.role || "user");
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
   const [saving, setSaving] = useState(false);
 
   const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -255,8 +270,13 @@ export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer"
       const telLimpo = telefone.replace(/\D/g, "") || null;
 
       if (usuario) {
+<<<<<<< HEAD
         // Atualização dos dados do usuário na tabela user_roles
         const { error: rolesError } = await supabase
+=======
+        // Atualização dos dados do usuário
+        const { error } = await supabase
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
           .from("user_roles")
           .update({
             nome: nome.trim(),
@@ -266,6 +286,7 @@ export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer"
             role,
           })
           .eq("user_id", usuario.id);
+<<<<<<< HEAD
         if (rolesError) throw rolesError;
 
         // Atualizar senha no Auth (se fornecida)
@@ -286,6 +307,10 @@ export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer"
           if (pwdResult.error) throw new Error(pwdResult.error);
         }
 
+=======
+
+        if (error) throw error;
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
         toast({ title: "Usuário atualizado com sucesso!" });
       } else {
         // Criação via Edge Function administrativa
@@ -600,6 +625,7 @@ function ModalExcluir({
 }
 
 /* ============================================================================
+<<<<<<< HEAD
  * MODAL DE ALTERAÇÃO DE SENHA DO USUÁRIO (admin → outro usuário)
  * ============================================================================ */
 
@@ -895,6 +921,8 @@ function ModalEnviarLinkAcesso({
 }
 
 /* ============================================================================
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
  * PÁGINA PRINCIPAL DE GESTÃO DE USUÁRIOS
  * ============================================================================ */
 
@@ -907,12 +935,15 @@ export default function SistemaUsuariosPage() {
   const [usuarioEditando, setUsuarioEditando] = useState<Usuario | null>(null);
   const [usuarioParaExcluir, setUsuarioParaExcluir] = useState<Usuario | null>(null);
   const [excluindo, setExcluindo] = useState(false);
+<<<<<<< HEAD
   // Modal de alteração de senha (admin → usuário)
   const [mostrarModalSenha, setMostrarModalSenha] = useState(false);
   const [usuarioEditandoSenha, setUsuarioEditandoSenha] = useState<Usuario | null>(null);
   // Modal de envio de link de acesso
   const [mostrarModalLink, setMostrarModalLink] = useState(false);
   const [usuarioParaEnviarLink, setUsuarioParaEnviarLink] = useState<Usuario | null>(null);
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
 
   const [busca, setBusca] = useState("");
   const [filtroRole, setFiltroRole] = useState<string>("todos");
@@ -1036,6 +1067,7 @@ export default function SistemaUsuariosPage() {
     });
   };
 
+<<<<<<< HEAD
   const abrirEditarSenha = (u: Usuario) => {
     setUsuarioEditandoSenha(u);
     setMostrarModalSenha(true);
@@ -1046,6 +1078,8 @@ export default function SistemaUsuariosPage() {
     setMostrarModalLink(true);
   };
 
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
   return (
     <div className="space-y-6">
       {/* Cabeçalho da página com botões principais */}
@@ -1334,7 +1368,11 @@ export default function SistemaUsuariosPage() {
 
                 {/* Rodapé com Botões de Ação Totalmente Habilitados */}
                 <div className="border-t border-border/80 bg-secondary/10 px-5 py-3 flex items-center justify-between gap-2">
+<<<<<<< HEAD
                   <div className="flex items-center gap-1.5 flex-wrap">
+=======
+                  <div className="flex items-center gap-1.5">
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
                     {/* Botão Copiar Acesso */}
                     <Button
                       variant="outline"
@@ -1347,6 +1385,7 @@ export default function SistemaUsuariosPage() {
                       <span className="hidden sm:inline">Copiar</span>
                     </Button>
 
+<<<<<<< HEAD
                     {/* Botão Alterar Senha — disponível para usuários com perfil superior ao do alvo */}
                     {!isUsuarioAtual && (
                       <Button
@@ -1373,6 +1412,8 @@ export default function SistemaUsuariosPage() {
                       <span className="hidden sm:inline">Link de Acesso</span>
                     </Button>
 
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
                     {/* Botão Editar */}
                     <Button
                       variant="outline"
@@ -1440,6 +1481,7 @@ export default function SistemaUsuariosPage() {
         onConfirmar={confirmarExcluir}
         excluindo={excluindo}
       />
+<<<<<<< HEAD
 
       {/* Modal de Alteração de Senha (admin → usuário) */}
       <ModalEditarSenhaUsuario
@@ -1461,6 +1503,8 @@ export default function SistemaUsuariosPage() {
         }}
         usuario={usuarioParaEnviarLink}
       />
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
     </div>
   );
 }

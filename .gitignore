@@ -24,9 +24,13 @@ dist-ssr
 *.sw?
 
 # Secrets
+<<<<<<< HEAD
 .env
 .env.local
 .env.*.local
+=======
+.env.local
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
 # Connection string do banco (arquivo local, nunca versionado)
 
 # Artefatos de deployment locais (never version these)

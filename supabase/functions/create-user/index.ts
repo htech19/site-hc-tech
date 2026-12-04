@@ -18,11 +18,15 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
+<<<<<<< HEAD
     const { nome, email, password, cpf_cnpj, telefone } = await req.json();
 
     // Novos usuários nascem automaticamente com perfil de usuário padrão.
     // O schema do banco aceita apenas "user" e "admin" para app_role.
     const role: "user" = "user";
+=======
+    const { nome, email, password, role, cpf_cnpj, telefone } = await req.json();
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
 
     if (!email || !password) {
       return new Response(

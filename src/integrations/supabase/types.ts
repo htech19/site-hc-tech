@@ -779,6 +779,7 @@ export type Database = {
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
+<<<<<<< HEAD
           email?: string
           nome?: string
           cpf_cnpj?: string
@@ -786,11 +787,14 @@ export type Database = {
           avatar_url?: string
           created_at?: string
           updated_at?: string
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
         }
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
+<<<<<<< HEAD
           email?: string
           nome?: string
           cpf_cnpj?: string
@@ -798,17 +802,22 @@ export type Database = {
           avatar_url?: string
           created_at?: string
           updated_at?: string
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
         }
         Update: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+<<<<<<< HEAD
           email?: string
           nome?: string
           cpf_cnpj?: string
           telefone?: string
           avatar_url?: string
           updated_at?: string
+=======
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
         }
         Relationships: []
       }
@@ -830,7 +839,11 @@ export type Database = {
       }
     }
     Enums: {
+<<<<<<< HEAD
       app_role: "admin" | "user" | "manager" | "super_admin" | "viewer"
+=======
+      app_role: "admin" | "user"
+>>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
     }
     CompositeTypes: {
       [_ in never]: never
