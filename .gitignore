@@ -52,6 +52,9 @@ wizard-preview.html
 
 # Cache do Supabase CLI (gerado por `supabase` em qualquer comando)
 supabase/.temp/
+
+# Pastas de consulta/reference local (não versionar)
+para consulta/
 # Artefatos de build do Cloudflare Pages
 manifest.json
 site-manifest.json
