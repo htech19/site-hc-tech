@@ -14,14 +14,30 @@ export default function SistemaAuthCallback() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        // Obtém o código da URL
         const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get("error");
+        const errorDesc = urlParams.get("error_description");
+
+        if (error) {
+          // Erro vindo diretamente do provedor OAuth (redirect_uri_mismatch, etc.)
+          console.error("[SistemaAuthCallback] provider error:", error, errorDesc);
+          setType("error");
+          setMessage(errorDesc || `Erro: ${error}`);
+          toast({
+            title: "Erro de Autenticação",
+            description: errorDesc || error,
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
+        }
+
         const code = urlParams.get("code");
         const typeParam = urlParams.get("type"); // 'recovery' ou 'signup'
 
         if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
-                    if (error) throw error;
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
 
           if (typeParam === "recovery") {
             setType("success");
@@ -33,16 +49,8 @@ export default function SistemaAuthCallback() {
             toast({ title: "Conta Verificada", description: "Seu e-mail foi confirmado. Faça login para continuar." });
           }
         } else {
-          const error = urlParams.get("error");
-          if (error) {
-            setType("error");
-            setMessage(`Erro: ${error}`);
-            toast({ title: "Erro de Autenticação", description: error, variant: "destructive" });
-          } else {
-            setType("success");
-            setType("success");
-            setMessage("Processando autenticação...");
-          }
+          setType("success");
+          setMessage("Processando autenticação...");
         }
       } catch (err: any) {
         setType("error");
@@ -50,7 +58,6 @@ export default function SistemaAuthCallback() {
         toast({ title: "Erro", description: err.message || "Falha na autenticação", variant: "destructive" });
       } finally {
         setLoading(false);
-        // Limpa os parâmetros da URL sem recarregar
         window.history.replaceState({}, document.title, window.location.pathname);
       }
     };

@@ -185,6 +185,14 @@ export default function SistemaLoginPage() {
   const isTrocar = searchParams.get("trocar") === "1";
   const isLogout = searchParams.get("logout") === "1";
 
+  // Erro retornado pelo provedor OAuth (redirect_uri_mismatch, etc.)
+  const oauthError = searchParams.get("error");
+  const oauthErrorDesc = searchParams.get("error_description");
+  if (oauthError && !serverError) {
+    setServerError(`${oauthError}: ${oauthErrorDesc || ""}`.trim());
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
   // Se o usuário solicitou sair ou trocar, não redireciona de volta mesmo com sessão residual
   if (!loading && session && !isTrocar && !isLogout) {
     return <Navigate to="/sistema" replace />;
@@ -264,24 +272,39 @@ export default function SistemaLoginPage() {
   const handleOAuthLogin = async (provider: "google" | "github") => {
     setOauthLoading(provider);
     setServerError(null);
-    
+
     try {
+      // Garante que não haja estado antigo de sessão pendente antes de iniciar novo fluxo OAuth
+      await supabase.auth.signOut({ scope: "global" }).catch(() => undefined);
+
       const redirectTo = `${window.location.origin}/sistema/auth/callback`;
+      const startTime = Date.now();
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo,
-          queryParams: {
-            access_type: "offline",
-            prompt: "consent",
-          },
+          skipBrowserRedirect: false,
         },
       });
-      
+
+      // Se o Supabase retornou erro ANTES de redirecionar, exibe na tela.
+      // Isso captura erros como "redirect_uri_mismatch" que vêm do próprio
+      // servidor GoTrue sem precisar esperar o redirecionamento do navegador.
       if (error) {
+        const ms = Date.now() - startTime;
+        console.error(
+          `[OAuth] ${provider} falhou direto no client (${ms}ms):`,
+          error.code, error.message
+        );
         setServerError(`Erro ao conectar com ${provider}: ${error.message}`);
+        return;
       }
-    } catch {
+
+      // Se chegou aqui sem erro, o redirecionamento já está ocorrendo.
+      // Mostramos apenas um spinner rápido até a página carregar.
+      console.log(`[OAuth] ${provider} redirecionando...`);
+    } catch (e: any) {
+      console.error("[OAuth] exceção inesperada:", e);
       setServerError("Erro de conexão. Tente novamente.");
     } finally {
       setOauthLoading(null);

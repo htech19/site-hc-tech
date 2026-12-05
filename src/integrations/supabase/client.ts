@@ -14,5 +14,9 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storage: brokeredPreviewStorage(),
     persistSession: true,
     autoRefreshToken: true,
+    // Desliga o handshake automático de callback no início do app.
+    // A página AuthCallback/SistemaAuthCallback lida com isso manualmente,
+    // evitando conflito e erro "redirect_uri_mismatch" em alguns navegadores.
+    detectSessionInUrl: false,
   }
 });

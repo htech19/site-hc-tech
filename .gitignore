@@ -24,13 +24,9 @@ dist-ssr
 *.sw?
 
 # Secrets
-<<<<<<< HEAD
 .env
 .env.local
 .env.*.local
-=======
-.env.local
->>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
 # Connection string do banco (arquivo local, nunca versionado)
 
 # Artefatos de deployment locais (never version these)
@@ -39,9 +35,6 @@ public/__apply.sql
 # Artefatos de build
 *.tsbuildinfo
 .db-url*
-
-# Artefatos de build
-*.tsbuildinfo
 
 # Metadados de ferramentas locais (não são fonte do produto)
 .freebuff/
@@ -55,6 +48,10 @@ supabase/.temp/
 
 # Pastas de consulta/reference local (não versionar)
 para consulta/
+
+# Funcionalidades locais de teste (IA, voice, etc.) — não versionar
+src/local/
+
 # Artefatos de build do Cloudflare Pages
 manifest.json
 site-manifest.json
