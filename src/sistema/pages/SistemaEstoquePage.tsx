@@ -472,7 +472,7 @@ const SistemaEstoquePage = memo(function SistemaEstoquePage() {
         <div className="flex items-center gap-1.5">
           <select
             value={filtroSaldo}
-            onChange={(e) => setFiltroSaldo(e.target.value as any)}
+            onChange={(e) => setFiltroSaldo(e.target.value as "TODOS" | "DISPONIVEL" | "BAIXO" | "ZERADO")}
             className="h-9 w-full rounded-lg border border-border bg-card px-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
           >
             <option value="TODOS">Saldo: Todos</option>

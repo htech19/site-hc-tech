@@ -6,6 +6,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const ALLOWED_ROLES = ["user", "admin", "viewer", "manager", "super_admin"] as const;
+type AllowedRole = (typeof ALLOWED_ROLES)[number];
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -18,15 +21,7 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-<<<<<<< HEAD
-    const { nome, email, password, cpf_cnpj, telefone } = await req.json();
-
-    // Novos usuários nascem automaticamente com perfil de usuário padrão.
-    // O schema do banco aceita apenas "user" e "admin" para app_role.
-    const role: "user" = "user";
-=======
     const { nome, email, password, role, cpf_cnpj, telefone } = await req.json();
->>>>>>> 61c41315ee635354b025f880b010a85d2d2d8d47
 
     if (!email || !password) {
       return new Response(
@@ -35,12 +30,15 @@ serve(async (req) => {
       );
     }
 
+    // Validar role se fornecida (whitelist de roles permitidas)
+    const userRole: AllowedRole = role && ALLOWED_ROLES.includes(role as AllowedRole) ? (role as AllowedRole) : "user";
+
     // Criar usuário no Auth
     const { data: authData, error: authError } = await supabaseClient.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
-      user_metadata: { nome, role },
+      user_metadata: { nome, role: userRole },
     });
 
     if (authError) throw authError;
@@ -52,7 +50,7 @@ serve(async (req) => {
         user_id: authData.user.id,
         nome,
         email,
-        role: role || "viewer",
+        role: userRole,
         cpf_cnpj: cpf_cnpj || null,
         telefone: telefone || null,
       });
@@ -63,9 +61,10 @@ serve(async (req) => {
       JSON.stringify({ success: true, user: authData.user }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (error) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Erro interno";
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: message }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

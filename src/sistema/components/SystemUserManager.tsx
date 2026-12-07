@@ -47,8 +47,8 @@ export function SystemUserManager() {
         last_sign_in_at: null,
         role: ur.role
       })));
-    } catch (e: any) {
-      toast({ title: "Erro ao carregar usuários", description: e.message, variant: "destructive" });
+    } catch (e: unknown) {
+      toast({ title: "Erro ao carregar usuários", description: e instanceof Error ? e.message : "Erro desconhecido", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -65,8 +65,8 @@ export function SystemUserManager() {
       toast({ title: "Convite enviado", description: `Convite enviado para ${email}` });
       setEmail("");
       fetchUsers();
-    } catch (e: any) {
-      toast({ title: "Erro ao convidar", description: e.message, variant: "destructive" });
+    } catch (e: unknown) {
+      toast({ title: "Erro ao convidar", description: e instanceof Error ? e.message : "Erro desconhecido", variant: "destructive" });
     }
   };
 

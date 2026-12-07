@@ -29,9 +29,9 @@ serve(async (req) => {
       JSON.stringify({ success: true, message: "E-mail de redefinição enviado" }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return new Response(
-      JSON.stringify({ error: error.message || "Erro interno" }),
+      JSON.stringify({ error: error instanceof Error ? error.message : "Erro interno" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

@@ -303,7 +303,7 @@ export default function SistemaLoginPage() {
       // Se chegou aqui sem erro, o redirecionamento já está ocorrendo.
       // Mostramos apenas um spinner rápido até a página carregar.
       console.log(`[OAuth] ${provider} redirecionando...`);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("[OAuth] exceção inesperada:", e);
       setServerError("Erro de conexão. Tente novamente.");
     } finally {

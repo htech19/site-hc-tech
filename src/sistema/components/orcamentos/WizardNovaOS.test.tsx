@@ -78,13 +78,28 @@ describe("WizardNovaOS", () => {
     fireEvent.mouseDown(a30!);
 
     // A lista precisa ter vindo da Tabela de Telas (marca Samsung no detalhe).
-    expect(a30!.textContent).toContain("Samsung");
+    expect(a30!.textContent.toLowerCase()).toContain("samsung");
+
+    // Serviço é obrigatório na etapa 2; a bateria não exige qualidade de tela.
+    fireEvent.change(document.getElementById("servico-os") as HTMLSelectElement, {
+      target: { value: "bateria" },
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /Continuar/i }));
 
-    // Etapa 3 — defeito e envio
+    // Etapa 3 — defeito
     fireEvent.change(screen.getByPlaceholderText("Descreva o problema relatado pelo cliente..."), {
       target: { value: "Tela quebrada após queda" },
+    });
+
+    // "Criar OS" revalida as 4 etapas: com os valores financeiros zerados o
+    // wizard cai na etapa 4 — preenche peça + mão de obra e envia de novo.
+    fireEvent.click(screen.getByRole("button", { name: /Criar OS/i }));
+    fireEvent.change(document.getElementById("valor-peca") as HTMLInputElement, {
+      target: { value: "150.00" },
+    });
+    fireEvent.change(document.getElementById("mao-obra") as HTMLInputElement, {
+      target: { value: "80.00" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Criar OS/i }));
 
@@ -112,6 +127,6 @@ describe("WizardNovaOS", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Continuar/i }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent(/telefone com DDD/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/telefone v[áa]lido com DDD/i);
   });
 });

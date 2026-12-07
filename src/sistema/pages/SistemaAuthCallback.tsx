@@ -52,10 +52,10 @@ export default function SistemaAuthCallback() {
           setType("success");
           setMessage("Processando autenticação...");
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         setType("error");
-        setMessage(err.message || "Erro ao processar autenticação");
-        toast({ title: "Erro", description: err.message || "Falha na autenticação", variant: "destructive" });
+        setMessage(err instanceof Error ? err.message : "Erro ao processar autenticação");
+        toast({ title: "Erro", description: err instanceof Error ? err.message : "Falha na autenticação", variant: "destructive" });
       } finally {
         setLoading(false);
         window.history.replaceState({}, document.title, window.location.pathname);

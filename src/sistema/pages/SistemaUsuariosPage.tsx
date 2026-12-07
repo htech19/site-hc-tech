@@ -320,10 +320,10 @@ export function ModalUsuario({ usuario, onClose, onSalvo, defaultRole = "viewer"
 
       onClose();
       onSalvo();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Erro ao salvar usuário",
-        description: error.message || "Tente novamente mais tarde.",
+        description: error instanceof Error ? error.message : "Tente novamente mais tarde.",
         variant: "destructive",
       });
     } finally {
@@ -659,8 +659,8 @@ function ModalEditarSenhaUsuario({
       toast({ title: "Senha atualizada com sucesso!" });
       onClose();
       onSalvo();
-    } catch (e: any) {
-      setErro(e.message || "Erro ao atualizar senha.");
+    } catch (e: unknown) {
+      setErro(e instanceof Error ? e.message : "Erro ao atualizar senha.");
     } finally {
       setEnviando(false);
     }
@@ -795,8 +795,8 @@ function ModalEnviarLinkAcesso({
       if (result.error) throw new Error(result.error);
       setSucesso(true);
       if (result.url) setLinkGerado(result.url);
-    } catch (e: any) {
-      setErro(e.message || "Erro ao enviar o link.");
+    } catch (e: unknown) {
+      setErro(e instanceof Error ? e.message : "Erro ao enviar o link.");
     } finally {
       setEnviando(false);
     }
@@ -940,10 +940,11 @@ export default function SistemaUsuariosPage() {
       }));
 
       setUsuarios(formatados);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Erro ao carregar usuários",
-        description: error.message || "Não foi possível sincronizar os dados.",
+        description:
+          error instanceof Error ? error.message : "Não foi possível sincronizar os dados.",
         variant: "destructive",
       });
     } finally {
@@ -1016,10 +1017,10 @@ export default function SistemaUsuariosPage() {
       });
       setUsuarioParaExcluir(null);
       carregarUsuarios();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Erro ao excluir",
-        description: error.message || "Tente novamente mais tarde.",
+        description: error instanceof Error ? error.message : "Tente novamente mais tarde.",
         variant: "destructive",
       });
     } finally {

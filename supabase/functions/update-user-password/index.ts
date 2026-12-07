@@ -45,9 +45,9 @@ serve(async (req) => {
       JSON.stringify({ success: true, user: data.user }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return new Response(
-      JSON.stringify({ error: error.message || "Erro ao atualizar senha" }),
+      JSON.stringify({ error: error instanceof Error ? error.message : "Erro ao atualizar senha" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

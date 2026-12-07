@@ -44,10 +44,10 @@ export default function AuthCallback() {
           return;
         }
         setStatus("success");
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.error("[OAuth callback] exceção inesperada:", e);
         setStatus("error");
-        setErrorMsg(e?.message || "Erro inesperado na autenticação.");
+        setErrorMsg(e instanceof Error ? e.message : "Erro inesperado na autenticação.");
       }
     };
 

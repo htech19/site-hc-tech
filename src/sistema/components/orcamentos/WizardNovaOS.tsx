@@ -255,7 +255,10 @@ const WizardNovaOS = ({ onClose, onCriada }: PropsWizardNovaOS) => {
         return modelosCatalogo.map((m) => ({
           valor: m,
           rotulo: m,
-          detalhe: alvo,
+          // Detalhe mantém a marca COMO O USUÁRIO DIGITOU (ex.: "Samsung"),
+          // não o valor normalizado em minúsculas — senão ao selecionar o
+          // modelo a marca do payload seria sobrescrita por "samsung".
+          detalhe: marca || undefined,
         }));
       }
       // Fallback: todos os modelos da tabela
