@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { supabase } from "@/integrations/supabase/client";
 import { queryClient } from "@/sistema/queryClient";
 import { buildWhatsAppUrl, QUOTE_EVENT } from "@/config/contact";
+import AIOrcamentoAgent from "@/local/AIOrcamentoAgent";
 import {
   ATENDIMENTOS, CATEGORIAS, CONTATOS, ESTADOS, HISTORICO, MARCAS, PERIODOS, SERVICOS, SINTOMAS,
   hasImei, maskPhone, type Categoria,
@@ -119,6 +120,7 @@ export default function QuoteDialog() {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [protocolo, setProtocolo] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [modelos, setModelos] = useState<{ marca: string; modelo: string }[]>([]);
   const token = useRef(crypto.randomUUID());
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -197,8 +199,7 @@ export default function QuoteDialog() {
     openWhats(data.protocolo);
     // O pedido já está salvo: o dashboard/solicitações podem recarregar agora.
     void queryClient.invalidateQueries({ queryKey: ["sistema", "solicitacoes"] });
-    // Abre a loja por baixo do diálogo — o cliente fecha e já está na vitrine.
-    navigate("/loja");
+    // Não redireciona mais automaticamente para a loja — o cliente vê o resultado aqui.
   };
 
   const reset = () => {
@@ -258,8 +259,19 @@ export default function QuoteDialog() {
               >
                 <MessageCircle size={18} /> Abrir WhatsApp novamente
               </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(`Orçamento HC Tech — Protocolo ${protocolo}\n${buildMessage(f, protocolo)}`);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#00A651]/40 px-4 text-sm font-semibold text-[#00A651] hover:bg-[#00A651]/10"
+              >
+                {copied ? <Check size={16} /> : <Send size={16} />}
+                {copied ? "Copiado!" : "Copiar orçamento"}
+              </button>
               <p className="text-xs text-gray-500">Guarde o protocolo. Seu orçamento já está salvo mesmo que o WhatsApp não abra.</p>
-              <p className="text-xs text-gray-400">Abrimos a <strong className="text-[#00A651]">loja</strong> para você enquanto o WhatsApp abre em outra aba.</p>
               <div className="flex gap-2">
                 <button onClick={() => setOpen(false)} className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#00A651] text-sm font-black uppercase text-white hover:bg-[#008c44]">
                   <ShoppingBag size={16} /> Explorar a loja
@@ -333,7 +345,10 @@ export default function QuoteDialog() {
                     </select>
                     {f.servicoSel === OUTRO && <input className={`${field} mt-2`} placeholder="Descreva o serviço" maxLength={120} value={f.servicoOutro} onChange={(e) => set("servicoOutro", e.target.value)} />}
                   </Field>
-                  <Field title="Descrição detalhada do defeito *"><textarea className={`${field} resize-none`} rows={4} maxLength={1500} value={f.descricao_defeito} onChange={(e) => set("descricao_defeito", e.target.value)} /></Field>
+                  <Field title="Descrição detalhada do defeito *">
+                    <textarea className={`${field} resize-none`} rows={4} maxLength={1500} value={f.descricao_defeito} onChange={(e) => set("descricao_defeito", e.target.value)} />
+                    <AIOrcamentoAgent activeField="descricao_defeito" onFill={(r) => set("descricao_defeito", r.value)} />
+                  </Field>
                   <Field title="O que você observa?" hint="Hipóteses para ajudar na triagem — o diagnóstico real só é feito após a avaliação técnica.">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {sintomas.map((s) => <Chip key={s} active={f.sintomas.includes(s)} onClick={() => toggle("sintomas", s)}>{s}</Chip>)}
